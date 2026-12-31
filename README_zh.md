@@ -1,4 +1,4 @@
-# LeKiwi_A1 —— 移动机械臂机器人（基于 LeRobot）
+# LeKiwi-A1 —— 移动机械臂机器人（基于 LeRobot）
 
 > LeKiwi 是一个开源的**移动机械臂机器人**：三全向轮差速底盘 + 六自由度机械臂 + 软夹爪，由 9 个 FEETECH STS3215 总线舵机驱动。软件栈基于 [LeRobot](https://github.com/huggingface/lerobot)，主控为**犀牛派 RhinoPi A1**（ARM64 板卡），在 Windows 电脑上遥控操作——可用 SO100 leader 臂拖拽遥控，也可纯键盘遥控。
 
@@ -33,8 +33,7 @@
 | **硬件** | [物料清单 BOM](BOM.md)、[3D 打印件](3D_Printing_Models/)、[装配步骤](Assembly_Steps_and_Structure_Diagram/Assembly_Steps.md)、[接线图](Wiring_Diagram/Wiring_diagram.png)、[舵机 ID 设置](Set_Servo_ID/Set_Servo_ID.md)、关节命名对照（[URDF_JOINT_NAMES.md](URDF_JOINT_NAMES.md)） |
 | **软件** | 板卡 host 与电脑端遥控的部署/遥操作脚本（详见 [Code_Resources/](Code_Resources/README_zh.md)） |
 
-> 软件部分（[`Code_Resources/`](Code_Resources/README_zh.md)）衍生自上游
-> [`lekiwi-Rhinopi-A1`](https://github.com/XIZAINB/lekiwi-Rhinopi-A1) 部署仓库：一条命令完成环境搭建、
+> 软件部分（[`Code_Resources/`](Code_Resources/README_zh.md)）是本项目的部署层：一条命令完成环境搭建、
 > host 启停、校准与零点对齐辅助、纯键盘遥操作。
 > 它**不是 fork**，也没有改动 lerobot 源码——`upstream/lerobot-main/` 只是固定 commit 的只读参考快照。
 
@@ -60,9 +59,10 @@
 ## 仓库目录结构
 
 ```
-LeKiwi/
+LeKiwi-A1/
 ├── README.md                          # 快速开始指南（英文）
 ├── README_zh.md                       # 本中文版
+├── LICENSE                            # MIT 许可证
 ├── BOM.md                             # 物料清单（含购买链接）
 ├── URDF_JOINT_NAMES.md                # LeRobot 与 URDF 关节命名对照
 ├── cover1.jpg / cover2.jpg            # 项目封面图
@@ -94,8 +94,8 @@ LeKiwi/
 ├── images_materials/                  # 物料与硬件实拍图
 │
 └── Code_Resources/                    # 软件：部署与遥操作
-    ├── README.md (README_zh.md)       # 软件完整部署指南
-    ├── LICENSE                        # Apache-2.0
+    ├── README_en.md / README_zh.md    # 软件完整部署指南（英文 / 中文）
+    ├── LICENSE                        # Apache-2.0（lerobot 衍生代码）
     ├── config/
     │   ├── env.example                # 配置模板（bootstrap 会复制成 env）
     │   └── env                        # 本机配置（不入库）—— 唯一需要改的文件
@@ -139,8 +139,8 @@ LeKiwi/
 ```bash
 ssh <BOARD_USER>@<BOARD_IP>
 
-git clone https://github.com/XIZAINB/lekiwi-Rhinopi-A1.git ~/lekiwi-rhinopi-a1
-cd ~/lekiwi-rhinopi-a1
+git clone https://github.com/wenbo-huang/LeKiwi-A1.git ~/LeKiwi-A1
+cd ~/LeKiwi-A1
 
 # 一次性环境准备（可重复执行）：apt 依赖 → uv → clone lerobot@commit → uv sync → 瘦身 → 自检
 sh scripts/a1_bootstrap.sh
@@ -180,8 +180,8 @@ sh scripts/a1_host.sh stop      # 停止（扭矩保持）
 ### T2 · 电脑端：环境准备 + 键盘遥控
 
 ```powershell
-git clone https://github.com/XIZAINB/lekiwi-Rhinopi-A1.git C:\lekiwi-rhinopi-a1
-cd C:\lekiwi-rhinopi-a1
+git clone https://github.com/wenbo-huang/LeKiwi-A1.git C:\LeKiwi-A1
+cd C:\LeKiwi-A1
 
 # 一次性环境准备：uv → clone lerobot → uv sync → 探测 COM 口 → 自检
 powershell -ExecutionPolicy Bypass -File scripts\win_bootstrap.ps1
@@ -236,14 +236,14 @@ powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1
 
 | 目的 | 命令 |
 | --- | --- |
-| 启动 host | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh start"` |
-| 停止 host | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh stop"` |
+| 启动 host | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh start"` |
+| 停止 host | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh stop"` |
 | 看日志 | `ssh aidlux@<IP> "tail -f ~/host.log"` |
-| 释放扭矩 | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh release-torque"` |
+| 释放扭矩 | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh release-torque"` |
 | 键盘遥控 | `powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1 -Keyboard -Rerun` |
 | leader 遥控 | `powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1` |
 | 重新对齐 | `powershell -ExecutionPolicy Bypass -File scripts\zero_align.ps1` |
-| 重启 host（先停再起） | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh stop && sh scripts/a1_host.sh start"` |
+| 重启 host（先停再起） | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh stop && sh scripts/a1_host.sh start"` |
 
 ---
 
@@ -256,7 +256,7 @@ powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1
 **情形 B · host 也停了**（跑过 stop / 板卡重启过 / 1 小时存活时间到了）：
 
 ```powershell
-ssh aidlux@192.168.112.249 "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh start"
+ssh aidlux@192.168.112.249 "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh start"
 ```
 
 **情形 C · 板卡断电 / IP 变了（DHCP）** —— 先查 IP，再改电脑端 `config\env` 里的 `BOARD_IP`：
@@ -336,6 +336,6 @@ Test-NetConnection <BOARD_IP> -Port 5555
 
 ## 许可证
 
-Apache-2.0（见 [Code_Resources/LICENSE](Code_Resources/LICENSE)）。lerobot 为 Apache-2.0；硬件设计属于 SIGRobotics-UIUC/LeKiwi。
+MIT（见 [LICENSE](LICENSE)）。[Code_Resources/](Code_Resources/) 下由 lerobot 衍生的部署脚本沿用 Apache-2.0（见 [Code_Resources/LICENSE](Code_Resources/LICENSE)）。lerobot 为 Apache-2.0；硬件设计属于 SIGRobotics-UIUC/LeKiwi。
 
 英文版：[README.md](README.md)

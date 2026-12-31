@@ -1,4 +1,4 @@
-# LeKiwi_A1 — Mobile Manipulator (LeRobot)
+# LeKiwi-A1 — Mobile Manipulator (LeRobot)
 
 > LeKiwi is an open-source **mobile manipulator robot**: a 3-omniwheel differential chassis carrying a 6-DOF robotic arm with a soft gripper, driven by 9 FEETECH STS3215 bus servos. It runs the [LeRobot](https://github.com/huggingface/lerobot) software stack on a **RhinoPi A1** (ARM64) board and is teleoperated from a Windows PC, either with a leader arm (SO100) or pure keyboard control.
 
@@ -31,12 +31,12 @@ This repository assembles everything needed to build and run a LeKiwi robot:
 | Area | Contents |
 | --- | --- |
 | **Hardware** | [BOM](BOM.md), [3D-printable parts](3D_Printing_Models/), [assembly guide](Assembly_Steps_and_Structure_Diagram/Assembly_Steps.md), [wiring diagram](Wiring_Diagram/Wiring_diagram.png), [servo ID setup](Set_Servo_ID/Set_Servo_ID.md), joint-name reference ([URDF_JOINT_NAMES.md](URDF_JOINT_NAMES.md)) |
-| **Software** | Deployment/teloperation scripts for the board host and the PC control end (see [Code_Resources/](Code_Resources/README.md)) |
+| **Software** | Deployment/teloperation scripts for the board host and the PC control end (see [Code_Resources/](Code_Resources/README_en.md)) |
 
-> The software part ([`Code_Resources/`](Code_Resources/README.md)) is derived from the upstream
-> [`lekiwi-Rhinopi-A1`](https://github.com/XIZAINB/lekiwi-Rhinopi-A1) deployment repo: one-command environment setup,
-> host control, calibration and zero-alignment helpers, and keyboard-only teleoperation.
-> It does **not** fork or modify the lerobot source — `upstream/lerobot-main/` is a read-only snapshot for reference.
+> The software part ([`Code_Resources/`](Code_Resources/README_en.md)) is the deployment layer for the robot:
+> one-command environment setup, host control, calibration and zero-alignment helpers, and keyboard-only
+> teleoperation. It does **not** fork or modify the lerobot source — `upstream/lerobot-main/` is a read-only
+> snapshot for reference.
 
 ---
 
@@ -61,8 +61,9 @@ Detailed assembly: [Assembly_Steps_and_Structure_Diagram/Assembly_Steps.md](Asse
 ## Repository Structure
 
 ```
-LeKiwi/
+LeKiwi-A1/
 ├── README.md                          # This quick-start guide
+├── LICENSE                            # MIT license
 ├── BOM.md                             # Bill of materials with purchase links
 ├── URDF_JOINT_NAMES.md                # Joint-name mapping between LeRobot and the URDF
 ├── cover1.jpg / cover2.jpg            # Project cover images
@@ -94,8 +95,8 @@ LeKiwi/
 ├── images_materials/                  # BOM & hardware photos
 │
 └── Code_Resources/                    # Software: deployment & teleoperation
-    ├── README.md (README_zh.md)       # Full software deployment guide
-    ├── LICENSE                        # Apache-2.0
+    ├── README_en.md / README_zh.md    # Full software deployment guide (EN / 中文)
+    ├── LICENSE                        # Apache-2.0 (derived lerobot code)
     ├── config/
     │   ├── env.example                # Config template (copied to env by bootstrap)
     │   └── env                        # Local config (gitignored) — the only file to edit
@@ -139,8 +140,8 @@ A fresh board + a fresh PC, right after `git clone`:
 ```bash
 ssh <BOARD_USER>@<BOARD_IP>
 
-git clone https://github.com/XIZAINB/lekiwi-Rhinopi-A1.git ~/lekiwi-rhinopi-a1
-cd ~/lekiwi-rhinopi-a1
+git clone https://github.com/wenbo-huang/LeKiwi-A1.git ~/LeKiwi-A1
+cd ~/LeKiwi-A1
 
 # One-time environment setup (re-runnable): apt deps → uv → clone lerobot@<commit> → uv sync → slim → self-check
 sh scripts/a1_bootstrap.sh
@@ -180,8 +181,8 @@ Success = `[ok] host ready (ZMQ port 5555 listening)`. To re-position the arm af
 ### T2 · PC Side: Environment + Keyboard Teleop
 
 ```powershell
-git clone https://github.com/XIZAINB/lekiwi-Rhinopi-A1.git C:\lekiwi-rhinopi-a1
-cd C:\lekiwi-rhinopi-a1
+git clone https://github.com/wenbo-huang/LeKiwi-A1.git C:\LeKiwi-A1
+cd C:\LeKiwi-A1
 
 # One-time environment setup: uv → clone lerobot → uv sync → detect COM ports → self-check
 powershell -ExecutionPolicy Bypass -File scripts\win_bootstrap.ps1
@@ -236,14 +237,14 @@ powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1
 
 | Purpose | Command |
 | --- | --- |
-| Start host | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh start"` |
-| Stop host | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh stop"` |
+| Start host | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh start"` |
+| Stop host | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh stop"` |
 | View logs | `ssh aidlux@<IP> "tail -f ~/host.log"` |
-| Release torque | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh release-torque"` |
+| Release torque | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh release-torque"` |
 | Keyboard teleop | `powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1 -Keyboard -Rerun` |
 | Leader teleop | `powershell -ExecutionPolicy Bypass -File scripts\teleop.ps1` |
 | Re-align | `powershell -ExecutionPolicy Bypass -File scripts\zero_align.ps1` |
-| Restart host | `ssh aidlux@<IP> "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh stop && sh scripts/a1_host.sh start"` |
+| Restart host | `ssh aidlux@<IP> "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh stop && sh scripts/a1_host.sh start"` |
 
 ---
 
@@ -256,7 +257,7 @@ The environment setup (bootstrap) and calibration only need to be done **once**.
 **Case B · The host is also stopped** (run `stop` / board rebooted / 1-hour lifetime expired):
 
 ```powershell
-ssh aidlux@192.168.112.249 "cd ~/lekiwi-rhinopi-a1 && sh scripts/a1_host.sh start"
+ssh aidlux@192.168.112.249 "cd ~/LeKiwi-A1 && sh scripts/a1_host.sh start"
 ```
 
 **Case C · Board lost power / IP changed (DHCP)** — check the IP first, then update `BOARD_IP` in `config\env`:
@@ -335,6 +336,6 @@ Known limitations: no dataset recording/training/evaluation (upstream lerobot co
 
 ## License
 
-Apache-2.0 (see [Code_Resources/LICENSE](Code_Resources/LICENSE)). lerobot is Apache-2.0; the hardware design belongs to SIGRobotics-UIUC/LeKiwi.
+MIT (see [LICENSE](LICENSE)). The deployment scripts under [Code_Resources/](Code_Resources/) include files derived from lerobot and remain Apache-2.0 (see [Code_Resources/LICENSE](Code_Resources/LICENSE)). lerobot is Apache-2.0; the hardware design belongs to SIGRobotics-UIUC/LeKiwi.
 
 Chinese version: [README_zh.md](README_zh.md)
